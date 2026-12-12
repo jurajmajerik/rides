@@ -59,7 +59,7 @@ services:
     restart: unless-stopped
 
   loki:
-    image: grafana/loki:latest
+    image: grafana/loki:2.7.4
     container_name: loki
     command: -config.file=/etc/loki/local-config.yaml
     volumes:
@@ -67,7 +67,7 @@ services:
     restart: unless-stopped
 
   promtail:
-    image: grafana/promtail:latest
+    image: grafana/promtail:2.7.4
     container_name: promtail
     volumes:
       - /var/log:/var/log

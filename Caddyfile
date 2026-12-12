@@ -1,3 +1,4 @@
 rides.jurajmajerik.com {
+	reverse_proxy /grafana/* grafana:3000
 	reverse_proxy server:8080
 }

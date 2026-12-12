@@ -1,0 +1,3 @@
+rides.jurajmajerik.com {
+	reverse_proxy server:8080
+}

@@ -10,6 +10,9 @@ msg () {
 msg "Pulling from Github"
 git pull
 
+msg "Ensuring shared Docker network"
+sudo docker network create rides 2>/dev/null || true
+
 msg "App | Building images"
 sudo docker compose build
 
@@ -23,18 +26,21 @@ sudo docker compose up -d
 cd $HOME/rides/monitor
 
 msg "Monitor | Building images"
-sudo docker compose -f ./docker-compose-linux.yml build
+sudo docker compose --env-file ../.env -f ./docker-compose-linux.yml build
 
 msg "Monitor | Stopping containers"
-sudo docker compose -f ./docker-compose-linux.yml down --remove-orphans
+sudo docker compose --env-file ../.env -f ./docker-compose-linux.yml down --remove-orphans
 
 msg "Monitor | Starting containers"
-sudo docker compose -f ./docker-compose-linux.yml up -d
+sudo docker compose --env-file ../.env -f ./docker-compose-linux.yml up -d
 
 msg "Monitor | Pruning stale Docker images"
 sudo docker image prune -f
 
 cd $HOME/rides
+
+msg "Installing crontab"
+crontab $HOME/rides/crontab
 
 duration=$SECONDS
 

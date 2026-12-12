@@ -1,9 +1,5 @@
-CREATE USER ridesuser WITH PASSWORD '<password>';
-CREATE DATABASE ridesdb;
-
--- /c ridesdb
-
-GRANT ALL PRIVILEGES ON DATABASE ridesdb TO ridesuser;
+-- Runs once on first start of an empty database volume.
+-- The user and database come from POSTGRES_USER / POSTGRES_DB in .env.
 
 CREATE TYPE status_enum AS ENUM ('idle', 'pickup', 'enroute');
 CREATE TABLE customers (
@@ -27,8 +23,3 @@ CREATE TABLE drivers (
   customer_id uuid UNIQUE,
   customer_name VARCHAR(255)
 );
-
-GRANT SELECT, INSERT, UPDATE, DELETE ON customers TO ridesuser;
-GRANT SELECT, INSERT, UPDATE, DELETE ON drivers TO ridesuser;
-GRANT USAGE, SELECT ON SEQUENCE drivers_id_seq TO ridesuser;
-GRANT USAGE, SELECT ON SEQUENCE customers_id_seq TO ridesuser;

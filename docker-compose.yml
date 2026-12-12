@@ -1,13 +1,24 @@
 services:
+  caddy:
+    image: caddy:2.8-alpine
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.2'
+          memory: 100M
   server:
     image: server
     build:
       context: .
       dockerfile: ./server/Dockerfile
-    ports:
-      - ${SERVER_PORT}:${SERVER_PORT}
     volumes:
-      - /etc/letsencrypt:/etc/letsencrypt
       - ./.env:/app/.env
     environment:
       SERVER_ENV: ${SERVER_ENV}
@@ -24,6 +35,8 @@ services:
     volumes:
       - ./.env:/app/.env
     restart: unless-stopped
+    depends_on:
+      - db
     deploy:
       resources:
         limits:
@@ -31,12 +44,13 @@ services:
           memory: 200M
   db:
     image: postgres:15.1-alpine
-    ports:
-      - 5432:5432
     volumes:
       - rides-db:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
     environment:
+      POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DBNAME}
     command:
       - "-c"
       - "shared_buffers=64MB"
@@ -51,4 +65,9 @@ services:
 
 volumes:
   rides-db:
+  caddy-data:
+
+networks:
+  default:
+    name: rides
     external: true

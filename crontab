@@ -1,0 +1,2 @@
+# Restart the simulation every 6 hours; it clears the drivers/customers tables on start.
+0 */6 * * * cd $HOME/rides && docker compose restart simulation >> $HOME/simulation-restart.log 2>&1
